@@ -1,0 +1,47 @@
+---
+config:
+  layout: fixed
+---
+flowchart TB
+ subgraph LEGEND["Legend"]
+        LC1["Core MVP"]
+        LC2["Replaceable Components (mock now, replace later)"]
+        LC3["External/Plugable Integration"]
+        LC4["Payloads"]
+  end
+    U["User"] --> UI["Web UI / Chat Interface<br>Backend: FastAPI <br>Frontend: HTLM + Bootstrap + Javascript"]
+    UI --> AGENT@{ label: "Agent Orchestration Layer (AOL)<br>Current Phase: Simple LangGraph session<br>Future Phase: CrewAI or other pluggable AOL's" }
+    AGENT --> SHIM["Argument-Level Policy Enforcement (ALPE) Layer<br><br>Current Phase:<br>• Validate standardized policy input<br>• Construct standardized policy request<br>• Submit standardized policy request to PDP<br>• Enforce policy decision<br>• Generate audit log<br>Future Phase:<br>•Enrich standardized policy input with additional fields"]
+    SHIM --> AUDIT[("Audit Log Store<br>SQLite / JSON Logs")] & MCP["MCP Boundary / Tool Invocation Layer<br><br>Current Phase: Mock MCP Server<br>Future Phase: Real MCP Server"]
+    MCP --> TOOLS["Tool Layer<br><br>• lookup_customer()<br>• refund_order()<br>• send_email()<br>• create_ticket()"]
+    TOOLS --> SERVICES["Services / APIs<br><br>Current Phase: Mock Services<br>Future Phase: Enterprise APIs"]
+    SERVICES --> DATA["Data Governance Layer<br><br>• Field masking<br>• Query filtering<br>• RBAC / ABAC"]
+    DATA --> DB[("Customer Database<br>Current Phase: SQLite<br>Future Phase: PostgreSQL")]
+    n3@{ label: "<span style=\"font-size:0.8em\">Standardized policy request</span>" } --> POLICY["Policy Decision Point (PDP)<br>Current Phase: Simple custom policy engine<br>Future Phase: OPA / Cedar"]
+    n3 --- SHIM
+    n4@{ label: "<span style=\"font-size:0.8em\">Policy Decision</span>" } --- POLICY
+    n4 --> SHIM
+    n1["Refund customer 123 for $2,000 and email them confirmation"]
+    n2["Possible Future Scope / Adjacent System"]
+
+    AGENT@{ shape: rect}
+    n3@{ shape: text}
+    n4@{ shape: text}
+    n1@{ shape: text}
+    n2@{ shape: text}
+     LC1:::core
+     LC2:::modular
+     LC4:::Ash
+     AGENT:::modular
+     SHIM:::core
+     MCP:::modular
+     SERVICES:::modular
+     DATA:::later
+     DB:::modular
+     n3:::Ash
+     POLICY:::modular
+     n4:::Ash
+    classDef modular fill:#fff7ed,stroke:#fb923c,color:#000
+    classDef core fill:#ecfeff,stroke:#22d3ee,color:#000
+    classDef later fill:#808080
+    classDef Ash stroke-width:1px, stroke-dasharray:5,5, stroke:#999999, fill:#EEEEEE, color:#000000
