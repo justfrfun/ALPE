@@ -1,50 +1,112 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+- Version change: 1.0.0 -> 1.0.1
+- Modified principles:
+  - II. Logical Separation of Responsibilities: clarified ALPE/PDP ownership of enterprise
+    authorization for AI-generated invocations while permitting independent downstream
+    defense-in-depth controls
+  - III. Stable Interface Boundaries: clarified backward-compatibility guidance and the
+    approval, versioning, synchronization, and amendment rules for breaking changes
+- Added sections: None
+- Removed sections: None
+- Renamed files:
+  - Interface Specification document now uses `Docs/02_Interface_Specification.md`
+- Templates requiring updates:
+  - ✅ updated: .specify/templates/plan-template.md
+  - ✅ reviewed, no change: .specify/templates/spec-template.md
+  - ✅ updated: .specify/templates/tasks-template.md
+  - ✅ reviewed, no change: .specify/templates/constitution-template.md
+  - ✅ reviewed, no change: installed Spec Kit command skills and README.md
+- Follow-up TODOs: None
+-->
+# ALPE Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Pre-Execution Policy Gate (NON-NEGOTIABLE)
+Every AI-generated invocation of a protected tool MUST be intercepted and evaluated before
+execution. A valid invocation MUST receive a Policy Decision from the Policy Decision Point
+(PDP) before execution; an invalid invocation MUST be rejected before execution. ALPE MUST
+enforce the decision before the execution boundary. A denied invocation MUST NOT reach the
+MCP Server, a tool implementation, a service or API, or any other downstream system. This is
+ALPE's central guarantee.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Logical Separation of Responsibilities
+Agent orchestration, ALPE policy enforcement, PDP policy evaluation, tool execution, and
+auditing MUST remain logically separate responsibilities behind explicit interfaces, even
+when deployed in one application. Enterprise authorization decisions governing AI-generated
+tool invocations MUST remain within ALPE and the PDP rather than being embedded in agent
+orchestration or MCP tool implementations. Downstream services MAY retain their own independent
+authentication, authorization, validation, and data-protection controls as defense in depth.
+The PDP MUST NOT execute tools, and audit persistence MUST NOT make or enforce policy decisions.
+This separation keeps each concern independently understandable, testable, and replaceable.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Stable Interface Boundaries
+The Standardized Tool Invocation, Policy Request, and Policy Decision interfaces MUST remain
+stable architectural boundaries. Components MUST depend on these contracts rather than on
+another component's internal implementation. Extensions SHOULD preserve backward compatibility.
+Any breaking contract change MUST be explicitly approved, versioned, and synchronized across
+the Interface Specification and every affected producer and consumer. A constitution amendment
+is required only when the change alters a governing principle.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Reference-Domain Independence
+Core ALPE enforcement, policy-evaluation mechanisms, auditing, and standardized contracts MUST
+remain independent of the customer-support reference demonstration. Customer, order, refund,
+and other domain-specific semantics MUST remain confined to demonstration policies, tools,
+services, and data. Replacing the demonstration domain MUST NOT require changes to core ALPE
+components.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. End-to-End Traceability
+Every protected invocation MUST produce a reconstructable chain linking its invocation,
+Policy Request, Policy Decision, and execution outcome. Invocation, request, and decision
+identifiers MUST remain correlated in the audit record. The outcome MUST state whether
+execution succeeded, failed, or did not occur because of denial, and the record MUST be
+readable independently of agent conversation state.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### VI. Constrained, Understandable MVP
+The MVP MUST remain minimal, local, modular, understandable, and suitable for a CS50 final
+project. Each added dependency, abstraction, process, or component MUST directly support an
+authoritative MVP requirement. Future-evolution capabilities MUST remain out of scope unless
+the governing documents and this constitution are explicitly amended.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+## MVP Implementation Guardrails
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+All explicit `IC-*` implementation constraints in `Docs/00_Overview.md` are binding; the
+source document controls if this summary omits detail. In particular:
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- The MVP MUST be primarily Python, with core backend components in one application and
+  repository unless a selected framework or protocol requires otherwise. Agent orchestration
+  MUST use LangGraph.
+- The PDP MUST use the in-application custom deterministic evaluator behind its replaceable
+  interface. Audit records MUST use SQLite; JSON audit output remains optional.
+- Tool execution MUST use a local mock MCP Server and local mock services. The UI MUST use a
+  FastAPI backend with lightweight HTML, Bootstrap, and minimal JavaScript, run locally, and
+  MUST NOT require a separately deployed frontend.
+
+No plan or implementation may silently substitute technologies, add external production
+infrastructure, or relax these MVP constraints.
+
+## Compliance Gates
+
+Every feature specification and implementation plan MUST be checked against all principles
+before implementation, and generated tasks MUST cover every applicable guardrail. Review MUST
+verify the pre-execution gate, denied-path isolation, responsibility boundaries, contract
+stability, audit correlation, reference-domain independence, and MVP implementation
+constraints. A failed gate blocks implementation or demonstration until the artifact is
+corrected or this constitution is amended.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution governs durable, project-wide engineering decisions. `Docs/00_Overview.md`,
+`Docs/01_Reference_Demonstration.md`, and `Docs/02_Interface_Specification.md` remain
+authoritative for detailed requirements and contracts; conflicts MUST be resolved in the
+affected source documents and constitution before implementation proceeds.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+Amendments MUST state their rationale and impact, update dependent templates and guidance,
+prepend an updated Sync Impact Report, and record the approval date. Versions follow semantic
+versioning: MAJOR for incompatible governance changes, MINOR for new or materially expanded
+principles, and PATCH for non-semantic clarification. Constitution compliance MUST be reviewed
+during specification, planning, task generation, and implementation review; exceptions require
+an amendment rather than an undocumented waiver.
+
+**Version**: 1.0.1 | **Ratified**: 2026-08-01 | **Last Amended**: 2026-08-01

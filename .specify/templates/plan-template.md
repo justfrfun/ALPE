@@ -40,7 +40,28 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+Record PASS or FAIL with supporting evidence for every gate:
+
+- **Pre-execution policy gate**: Every protected AI-generated tool invocation is evaluated
+  before execution, and denied or invalid invocations cannot reach the MCP Server or downstream
+  systems.
+- **Logical separation**: Enterprise authorization for AI-generated tool invocations remains
+  within ALPE and the PDP, separate from agent orchestration and MCP tool implementations,
+  without displacing independent downstream defense-in-depth controls. Policy evaluation,
+  tool execution, and auditing remain distinct responsibilities.
+- **Stable contracts**: The Standardized Tool Invocation, Policy Request, and Policy Decision
+  remain stable boundaries. Extensions SHOULD preserve backward compatibility; any breaking
+  change MUST be explicitly approved, versioned, and synchronized with
+  `Docs/02_Interface_Specification.md` and every affected producer and consumer. A constitution
+  amendment is required only if the change alters a governing principle.
+- **Domain independence**: Core ALPE components contain no customer-support-specific semantics.
+- **Traceability**: Invocation, request, decision, and execution outcome remain correlated and
+  independently auditable.
+- **MVP constraints**: The plan honors every `IC-*` constraint in `Docs/00_Overview.md` and keeps
+  the implementation minimal, local, modular, understandable, and CS50-appropriate.
+
+Any FAIL blocks planning unless the constitution is amended. Record justified constitutional
+complexity in Complexity Tracking; a justification does not waive a MUST requirement.
 
 ## Project Structure
 

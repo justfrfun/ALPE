@@ -13,6 +13,12 @@ description: "Task list template for feature implementation"
 
 **Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
 
+**Constitutional Coverage**: Tasks MUST include the implementation and validation work needed
+for every applicable ALPE constitution gate. Pre-execution evaluation, denied-path isolation,
+ALPE/PDP authorization ownership, stable contract conformance or explicitly approved and
+versioned contract changes, logical responsibility boundaries, audit traceability, domain
+independence, and MVP constraint checks are foundational work, not optional polish.
+
 ## Format: `[ID] [P?] [Story] Description`
 
 - **[P]**: Can run in parallel (different files, no dependencies)
@@ -35,6 +41,7 @@ description: "Task list template for feature implementation"
   - Feature requirements from plan.md
   - Entities from data-model.md
   - Endpoints from contracts/
+  - Applicable non-negotiable requirements from the project constitution
 
   Tasks MUST be organized by user story so each story can be:
   - Implemented independently
