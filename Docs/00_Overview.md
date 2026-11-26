@@ -14,7 +14,7 @@ Existing AI frameworks provide security mechanisms for tool interception and mid
 
 **What is the proposed solution?**
 
-This project proposes an Argument-Level Policy Enforcement Layer (ALPE), a framework-agnostic middleware that intercepts AI-generated tool invocations before they are executed. Rather than coupling authorization logic to a specific orchestration framework or tool implementation, ALPE introduces a dedicated enforcement layer that evaluates tool requests against deterministic policies before execution.
+This project proposes an Argument-Level Policy Enforcement Layer (ALPE), a framework-agnostic middleware that intercepts AI-generated tool invocations before they are executed. Rather than coupling authorization logic to a specific orchestration framework or tool implementation, ALPE introduces a dedicated enforcement layer that submits requests for deterministic policy evaluation and enforces the resulting decisions before execution.
 
 **Why does this approach matter?**
 
@@ -39,7 +39,7 @@ Policy enforcement should be isolated from agent reasoning, tool execution, and 
 
 **Centralized Policy Enforcement**
 
-All protected tool invocations should pass through a single enforcement layer responsible for authorization decisions. Authorization logic should not be duplicated throughout individual agents or tool implementations.
+All protected tool invocations should pass through a single enforcement layer responsible for enforcing authorization decisions returned by the Policy Decision Point (PDP). Authorization logic should not be duplicated throughout individual agents or tool implementations.
 
 **Framework Agnosticism**
 
@@ -47,7 +47,7 @@ The policy enforcement architecture should remain independent of any specific AI
 
 **Auditability**
 
-Every protected tool invocation should produce a complete and traceable audit trail containing the policy decision, supporting context, and execution outcome.
+Every received protected tool invocation attempt should produce a complete and traceable audit trail containing the available invocation and policy artifacts, supporting context, and execution outcome. Lifecycle stages not reached should be recorded explicitly without fabricating artifacts.
 
 **Extensibility**
 
@@ -67,9 +67,9 @@ The initial implementation should remain appropriately scoped for a CS50 final p
 To address the governance challenges described in the previous section, this project proposes an **Argument-Level Policy Enforcement (ALPE) Layer**: a framework-agnostic middleware architecture that separates policy enforcement from AI agent reasoning.
 
 **Where does ALPE sit and what does it do?**
-Rather than allowing an AI agent to invoke external tools directly, ALPE introduces an independent enforcement layer between the agent and downstream services. Every protected tool invocation is intercepted before execution, evaluated against authorization policies, and either approved or denied before reaching the requested tool.
+Rather than allowing an AI agent to invoke external tools directly, ALPE introduces an independent enforcement layer between the agent and downstream services. Every protected tool invocation is intercepted and validated before execution. A valid invocation is evaluated against authorization policies and either allowed or denied; an invalid invocation is rejected without reaching the requested tool.
 
-In addition to enforcing authorization decisions, ALPE centralizes the auditing of protected tool invocations. ALPE is responsible for generating audit records that capture each policy decision, the associated tool invocation, and the reasoning behind the final outcome. This provides a complete and traceable record of every protected action while ensuring that denied tool invocations are never executed.
+In addition to enforcing authorization decisions, ALPE centralizes the auditing of protected tool invocations. ALPE is responsible for generating audit records that capture the received invocation attempt, every policy artifact that exists, and the reasoning behind the final outcome. This provides a complete and traceable record of every protected action while ensuring that denied tool invocations are never executed.
 
 
 # 5. High-Level Architecture
@@ -88,9 +88,9 @@ Provides the user-facing interface for interacting with the system.
 
 - Accept user requests.
 - Display agent responses.
-- Display policy decisions and tool execution results.
+- Display applicable validation or policy results and tool execution results.
 
-**Current Implementation (MVP)**
+**Planned (MVP) Implementation**
 
 - FastAPI web application.
 
@@ -108,6 +108,7 @@ Interprets user requests, reasons about the appropriate actions to perform, and 
 - Plan multi-step workflows.
 - Select appropriate tools.
 - Generate standardized tool invocations.
+- Submit protected invocations to ALPE without a direct MCP, tool, or downstream execution path.
 
 **Current Implementation (MVP)**
 
@@ -126,14 +127,17 @@ Interprets user requests, reasons about the appropriate actions to perform, and 
 Acts as the architectural boundary between AI reasoning and downstream tool execution.
 
 **Responsibilities**
-- Validate standardized tool invocation
-- Construct standardized policy request
+- Assign a unique audit correlation identifier when an invocation is received.
+- Validate the standardized tool invocation.
+- Coordinate trusted authorization-context resolution through a domain-neutral context-resolution boundary.
+- Construct a standardized policy request.
 - Submit standardized policy request to the Policy Decision Point (PDP).
 - Enforce policy decision.
-- Generate audit log.
+- Forward an allowed invocation to the MCP Server without changing the authorized tool name or arguments.
+- Generate audit records for every received protected invocation attempt.
 
 **Future Evolution**
-- Enrich the standardized policy request with identity-aware attributes, runtime context, and additional invocation metadata to enable increasingly context-aware authorization decisions.
+- Support additional identity-aware attributes, runtime context, environmental information, and context-resolver implementations.
 
 
 ---
@@ -149,6 +153,7 @@ Evaluates policy requests and returns deterministic authorization decisions.
 - Evaluate authorization policies.
 - Return allow or deny decisions.
 - Provide supporting policy context.
+- Never execute tools.
 
 **Current Implementation (MVP)**
 
@@ -163,19 +168,21 @@ Evaluates policy requests and returns deterministic authorization decisions.
 
 **Purpose**
 
-Persists a complete record of every authorization decision for auditing and traceability.
+Persists a complete record of every received protected invocation attempt for auditing and traceability.
 
 **Responsibilities**
 
-- Persist standardized policy requests.
-- Persist authorization decisions.
+- Persist available received invocation data and validation failures.
+- Persist standardized policy requests when created.
+- Persist authorization decisions when returned.
 - Persist execution outcomes.
+- Record explicitly when policy or execution stages were not reached.
 - Support later inspection and debugging.
 
 **Current Implementation (MVP)**
 
-- SQLite.
-- JSON audit logs.
+- Required SQLite audit persistence.
+- Optional JSON audit output for inspection and debugging.
 
 **Future Evolution**
 
@@ -190,8 +197,8 @@ Provides the controlled interface between ALPE and downstream tool execution.
 
 **Responsibilities**
 
-- Receive authorized tool invocations.
-- Translate requests into MCP tool calls.
+- Receive only tool invocations forwarded by ALPE after an allow decision.
+- Translate the authorized tool name and arguments into MCP tool calls without changing them.
 - Return execution results.
 - Contain no authorization logic.
 
@@ -220,7 +227,7 @@ Represent the downstream business systems invoked by protected tools.
 
 **Current Implementation (MVP)**
 
-- Mock customer, order, email, and ticket services.
+- Local mock services required by `lookup_customer` and `refund_order`.
 
 **Future Evolution**
 
@@ -283,7 +290,10 @@ FR-AOL-3
 The Agent Orchestration Layer shall generate standardized tool invocations for submission to ALPE.
 
 FR-AOL-4
-The Agent Orchestration Layer shall incorporate authorization decisions and tool execution results into the final response presented to the user.
+The Agent Orchestration Layer shall incorporate the applicable validation, context-resolution, or policy result and any tool execution result into the final response presented to the user.
+
+FR-AOL-5
+The Agent Orchestration Layer shall submit every proposed protected invocation to ALPE through the Standardized Tool Invocation interface and shall not invoke the MCP Server, a protected tool, or a downstream service directly.
 
 ### Quality Requirements
 
@@ -306,10 +316,10 @@ FR-ALPE-2
 ALPE shall validate incoming tool invocations against the standardized tool invocation interface defined in the Interface Specification.
 
 FR-ALPE-3  
-ALPE shall construct a Standardized Policy Request for submission to the Policy Decision Point (PDP).
+After invocation validation and any required trusted-context resolution succeed, ALPE shall construct a Standardized Policy Request for submission to the Policy Decision Point (PDP).
 
 FR-ALPE-4  
-ALPE shall submit every validated policy request to the PDP before any protected tool executes.
+ALPE shall submit every constructed policy request to the PDP before any protected tool executes.
 
 FR-ALPE-5  
 ALPE shall enforce the authorization decision returned by the PDP.
@@ -318,7 +328,16 @@ FR-ALPE-6
 ALPE shall prevent execution of any tool invocation that receives a deny decision.
 
 FR-ALPE-7  
-ALPE shall generate an audit event for every protected tool invocation regardless of outcome.
+ALPE shall generate an audit event for every received protected tool invocation attempt regardless of outcome.
+
+FR-ALPE-8
+ALPE shall assign a unique audit correlation identifier when a protected invocation is received and before validating it.
+
+FR-ALPE-9
+ALPE shall coordinate trusted context resolution through a domain-neutral context-resolution boundary and shall not treat agent-supplied resource claims as trusted authorization facts. A context resolver shall supply facts rather than make or enforce an authorization decision.
+
+FR-ALPE-10
+ALPE shall forward an invocation to the MCP Server only after an allow decision and shall preserve the authorized tool name and arguments across that boundary.
 
 ### Quality Requirements
 
@@ -326,7 +345,10 @@ QR-ALPE-1
 ALPE shall remain independent of any specific AI orchestration framework.
 
 QR-ALPE-2
-ALPE shall depend only on the Policy Decision Point (PDP) interface and shall not depend on the implementation of the underlying policy evaluation engine.
+For policy evaluation, ALPE shall depend only on the Policy Decision Point (PDP) interface and shall not depend on the implementation of the underlying policy evaluation engine.
+
+QR-ALPE-3
+Core ALPE behavior shall remain independent of the domain semantics implemented by a context resolver.
 
 ## 6.3 Policy Decision Point (PDP)
 
@@ -342,6 +364,9 @@ The PDP shall return a structured decision containing, at minimum:
 - a machine-readable reason code;
 - a human-readable explanation;
 - the identifier of the policy or rule responsible for the decision.
+
+FR-PDP-3
+The PDP shall not execute tools.
 
 ### Quality Requirements
 QR-PDP-1  
@@ -363,15 +388,20 @@ The interface between ALPE and the PDP shall permit the custom evaluator to be r
 ### Functional Requirements
 
 FR-AUDIT-1
-The Audit Store shall persist a complete audit record for every protected tool invocation, including:
+The Audit Store shall persist a complete audit record for every received protected tool invocation attempt, including:
 
-- the standardized policy request;
-- the authorization decision returned by the PDP; and
-- the resulting tool execution outcome, if the tool was executed.
+- available received invocation data;
+- a validation failure code and explanation, if validation failed;
+- the standardized policy request, if one was created;
+- the authorization decision, if one was returned; and
+- the execution or non-execution outcome.
+
+FR-AUDIT-2
+Each audit record shall be rooted in the audit correlation identifier assigned before validation and shall explicitly record when no Policy Request was created, no Policy Decision was requested, or execution was not attempted. The Audit Store shall not fabricate missing policy artifacts.
 
 ### Quality Requirements
 QR-AUDIT-1  
-Audit records shall preserve the relationship between the policy request, authorization decision, and execution outcome so that each protected tool invocation can be reconstructed and reviewed.
+Audit records shall preserve the relationship among the received invocation, every policy artifact that exists, and the final outcome so that each protected invocation attempt can be reconstructed and reviewed.
 
 QR-AUDIT-2  
 Audit records shall be readable independently of the agent’s conversational state.
@@ -391,16 +421,16 @@ FR-MCP-1
 The MCP Server shall expose the business capabilities required for the MVP as valid MCP tools.
 
 FR-MCP-2
-The MCP Server shall execute only tool invocations authorized by ALPE.
+The MCP Server shall execute only tool invocations forwarded by ALPE after authorization.
 
 FR-MCP-3  
-The MCP Server shall invoke the tool identified in the authorized request using the supplied arguments.
+The MCP Server shall invoke the tool identified in the authorized request using the exact authorized arguments.
 
 FR-MCP-4
 The MCP Server shall invoke the appropriate downstream service or API required to complete the requested business operation.
 
 FR-MCP-5  
-The MCP Server shall return a structured tool execution result to the Agent Orchestration Layer (AOL) and make the execution outcome available for audit logging.
+The MCP Server shall return a structured tool execution result through ALPE to the Agent Orchestration Layer (AOL) and make the execution outcome available for audit logging.
 
 ### Quality Requirements
 
@@ -447,24 +477,24 @@ FR-UI-2
 The User Interface shall display the agent’s final response.
 
 FR-UI-3  
-The User Interface shall display each proposed protected tool invocation, including the tool name and supplied arguments.
+The User Interface shall display the available tool name and supplied arguments for each proposed protected invocation and identify required values that are missing or malformed.
 
 FR-UI-4  
-The User Interface shall display the authorization decision associated with each protected tool invocation.
+The User Interface shall display the authorization decision associated with a protected invocation when one exists, or the applicable validation, context-resolution, or policy-evaluation failure when no decision exists.
 
 FR-UI-5  
-The User Interface shall display the reason provided by the PDP for each authorization decision.
+The User Interface shall display the reason provided by the PDP for an authorization decision or the available failure code and explanation when no decision exists.
 
 FR-UI-6  
 The User Interface shall display the resulting tool execution outcome when execution occurs.
 
 FR-UI-7  
-The User Interface shall clearly indicate when a denied tool invocation was not executed.
+The User Interface shall clearly indicate when a denied invocation or any pre-execution failure prevented execution.
 
 ### Quality Requirements
 
 QR-UI-1  
-The User Interface shall present policy decisions, tool invocations, and execution outcomes in a clear and distinguishable format.
+The User Interface shall present invocation data, validation or policy results, and execution outcomes in a clear and distinguishable format.
 
 QR-UI-2  
 The User Interface shall remain independent of the internal implementations of ALPE, the PDP, and the MCP Server.
@@ -489,4 +519,3 @@ The MVP shall be implemented primarily in Python unless otherwise specified by t
 
 IC-SYS-2  
 All core backend components—including the Agent Orchestration Layer, ALPE, Policy Decision Point (PDP), Audit Store integration, MCP Server, and mock services—shall be implemented within a single Python application and source repository unless otherwise required by the selected framework or communication protocol.
-

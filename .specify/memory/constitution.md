@@ -1,22 +1,24 @@
 <!--
 Sync Impact Report
-- Version change: 1.0.0 -> 1.0.1
+- Version change: 1.0.1 -> 1.0.2
 - Modified principles:
-  - II. Logical Separation of Responsibilities: clarified ALPE/PDP ownership of enterprise
-    authorization for AI-generated invocations while permitting independent downstream
-    defense-in-depth controls
-  - III. Stable Interface Boundaries: clarified backward-compatibility guidance and the
-    approval, versioning, synchronization, and amendment rules for breaking changes
+  - IV. Reference-Domain Independence: clarified that domain-specific resolver semantics remain
+    confined to the reference demonstration and outside core ALPE
+  - V. End-to-End Traceability: clarified receipt-rooted audit correlation, explicit treatment
+    of lifecycle stages not reached, and the prohibition on fabricated policy artifacts
 - Added sections: None
 - Removed sections: None
-- Renamed files:
-  - Interface Specification document now uses `Docs/02_Interface_Specification.md`
 - Templates requiring updates:
   - ✅ updated: .specify/templates/plan-template.md
   - ✅ reviewed, no change: .specify/templates/spec-template.md
   - ✅ updated: .specify/templates/tasks-template.md
   - ✅ reviewed, no change: .specify/templates/constitution-template.md
   - ✅ reviewed, no change: installed Spec Kit command skills and README.md
+- Authoritative documents and feature artifacts synchronized:
+  - ✅ updated: Docs/00_Overview.md
+  - ✅ updated: Docs/01_Reference_Demonstration.md
+  - ✅ updated: Docs/02_Interface_Specification.md
+  - ✅ updated: specs/001-alpe-mvp/spec.md
 - Follow-up TODOs: None
 -->
 # ALPE Constitution
@@ -35,8 +37,8 @@ ALPE's central guarantee.
 Agent orchestration, ALPE policy enforcement, PDP policy evaluation, tool execution, and
 auditing MUST remain logically separate responsibilities behind explicit interfaces, even
 when deployed in one application. Enterprise authorization decisions governing AI-generated
-tool invocations MUST remain within ALPE and the PDP rather than being embedded in agent
-orchestration or MCP tool implementations. Downstream services MAY retain their own independent
+tool invocations MUST be evaluated by the PDP and enforced by ALPE, rather than being embedded
+in agent orchestration or MCP tool implementations. Downstream services MAY retain their own independent
 authentication, authorization, validation, and data-protection controls as defense in depth.
 The PDP MUST NOT execute tools, and audit persistence MUST NOT make or enforce policy decisions.
 This separation keeps each concern independently understandable, testable, and replaceable.
@@ -52,16 +54,19 @@ is required only when the change alters a governing principle.
 ### IV. Reference-Domain Independence
 Core ALPE enforcement, policy-evaluation mechanisms, auditing, and standardized contracts MUST
 remain independent of the customer-support reference demonstration. Customer, order, refund,
-and other domain-specific semantics MUST remain confined to demonstration policies, tools,
-services, and data. Replacing the demonstration domain MUST NOT require changes to core ALPE
-components.
+and other domain-specific semantics MUST remain confined to demonstration policies, context
+resolvers, tools, services, and data. Replacing the demonstration domain MUST NOT require changes
+to core ALPE components.
 
 ### V. End-to-End Traceability
-Every protected invocation MUST produce a reconstructable chain linking its invocation,
-Policy Request, Policy Decision, and execution outcome. Invocation, request, and decision
-identifiers MUST remain correlated in the audit record. The outcome MUST state whether
-execution succeeded, failed, or did not occur because of denial, and the record MUST be
-readable independently of agent conversation state.
+Every received protected invocation attempt MUST produce a reconstructable audit chain rooted
+in a unique audit correlation identifier assigned by ALPE before validation. The chain MUST preserve
+the available received invocation data, link every lifecycle artifact that exists, and
+explicitly identify any stage not reached; Policy Request or Policy Decision artifacts MUST NOT
+be fabricated. For valid invocations, every invocation, request, and decision identifier that
+exists MUST remain correlated. Every outcome MUST state whether execution succeeded, failed, or
+was not attempted, and why. The record MUST be readable independently of agent conversation
+state.
 
 ### VI. Constrained, Understandable MVP
 The MVP MUST remain minimal, local, modular, understandable, and suitable for a CS50 final
@@ -109,4 +114,4 @@ principles, and PATCH for non-semantic clarification. Constitution compliance MU
 during specification, planning, task generation, and implementation review; exceptions require
 an amendment rather than an undocumented waiver.
 
-**Version**: 1.0.1 | **Ratified**: 2026-08-01 | **Last Amended**: 2026-08-01
+**Version**: 1.0.2 | **Ratified**: 2026-08-01 | **Last Amended**: 2026-08-15

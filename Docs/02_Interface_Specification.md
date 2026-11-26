@@ -48,13 +48,15 @@ Standardized Tool Invocation
 - Agent identifier
 - Additional orchestration metadata
 
+Tool arguments describe the proposed operation. Agent-supplied arguments or metadata do not, by themselves, establish trusted resource facts for authorization.
+
 ---
 
 # 2. Policy Request
 
 ## Purpose
 
-The Policy Request defines the interface between ALPE and the Policy Decision Point (PDP). ALPE validates the incoming tool invocation, enriches it with any available authorization context, and constructs a standardized policy request for evaluation.
+The Policy Request defines the interface between ALPE and the Policy Decision Point (PDP). ALPE validates the incoming tool invocation, coordinates trusted authorization-context resolution, and constructs a standardized Policy Request for evaluation.
 
 The Policy Request represents the canonical authorization request understood by every PDP implementation supported by ALPE.
 
@@ -99,6 +101,18 @@ Standardized Tool Invocation
 - Environmental attributes
 - Domain-specific metadata
 
+## MVP Principal Interpretation
+
+For the reference demonstration, the required Principal represents the customer on whose behalf the AI support agent acts. The agent remains represented by Source or optional agent metadata. The customer principal is supplied from trusted local application context without introducing an enterprise identity provider.
+
+This interpretation does not make the core Policy Request customer-support-specific; another domain may use a different kind of principal while preserving the same required field.
+
+## Context Resolution and Trust
+
+ALPE coordinates trusted context resolution through a domain-neutral context-resolution boundary while constructing the Policy Request. A domain-specific resolver may populate the existing Resource Information or Domain-Specific Metadata context without changing the required contract fields.
+
+For refund authorization in the reference demonstration, the customer-support resolver uses authoritative local data to supply order existence, ownership by the customer principal, and refund eligibility. The agent-provided order identifier is only a lookup key, and agent-supplied claims shall not be promoted to trusted authorization context. Core ALPE behavior remains independent of the resolver's domain semantics.
+
 ---
 
 # 3. Policy Decision
@@ -142,6 +156,20 @@ The Policy Decision defines the interface between the PDP and ALPE. It communica
 - Recommendations
 - Risk score
 - Additional metadata
+
+## Enforcement Binding
+
+ALPE associates each returned Policy Decision with the exact Policy Request it submitted. Only an explicit allow decision for that request permits ALPE to forward the invocation to the MCP Server. The forwarded tool name and arguments must be the same operation evaluated by the PDP.
+
+ALPE owns enforcement and forwarding; the MCP Server owns tool execution. Invalid or denied invocations are not forwarded. A downstream defense-in-depth rejection after an allow decision is an execution failure and remains distinct from the PDP decision.
+
+---
+
+# 4. Cross-Contract Audit Correlation
+
+Audit correlation spans the three standardized interfaces but does not define a fourth standardized interface or add a new required field to them. ALPE assigns a unique audit correlation identifier when it receives a protected invocation attempt and before validation.
+
+For a valid invocation that receives a Policy Decision, the audit chain correlates the Invocation ID, Request ID, Decision ID, and execution outcome. Any lifecycle stage not reached is recorded explicitly rather than represented by a fabricated artifact. If validation fails before a Policy Request exists, the audit record preserves the available received invocation data and any usable submitted Invocation ID, records a machine-readable validation failure code and human-readable explanation, explicitly states that no Policy Request was created and no Policy Decision was requested, and records that execution was not attempted.
 
 ---
 

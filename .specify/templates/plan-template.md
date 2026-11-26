@@ -54,9 +54,11 @@ Record PASS or FAIL with supporting evidence for every gate:
   change MUST be explicitly approved, versioned, and synchronized with
   `Docs/02_Interface_Specification.md` and every affected producer and consumer. A constitution
   amendment is required only if the change alters a governing principle.
-- **Domain independence**: Core ALPE components contain no customer-support-specific semantics.
-- **Traceability**: Invocation, request, decision, and execution outcome remain correlated and
-  independently auditable.
+- **Domain independence**: Core ALPE components contain no customer-support-specific semantics;
+  any demonstration resolver remains behind ALPE's domain-neutral context-resolution boundary.
+- **Traceability**: ALPE assigns a unique audit correlation identifier at receipt before
+  validation. Every artifact that exists remains correlated, stages not reached are explicit
+  without fabricated policy artifacts, and the final outcome is independently auditable.
 - **MVP constraints**: The plan honors every `IC-*` constraint in `Docs/00_Overview.md` and keeps
   the implementation minimal, local, modular, understandable, and CS50-appropriate.
 

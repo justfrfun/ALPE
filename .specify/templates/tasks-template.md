@@ -16,8 +16,10 @@ description: "Task list template for feature implementation"
 **Constitutional Coverage**: Tasks MUST include the implementation and validation work needed
 for every applicable ALPE constitution gate. Pre-execution evaluation, denied-path isolation,
 ALPE/PDP authorization ownership, stable contract conformance or explicitly approved and
-versioned contract changes, logical responsibility boundaries, audit traceability, domain
-independence, and MVP constraint checks are foundational work, not optional polish.
+versioned contract changes, logical responsibility boundaries, receipt-rooted audit traceability
+including validation rejections and explicit unreached stages, domain independence across the
+context-resolution boundary, and MVP constraint checks are foundational work, not optional
+polish.
 
 ## Format: `[ID] [P?] [Story] Description`
 
