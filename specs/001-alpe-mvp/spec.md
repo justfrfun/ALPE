@@ -1,6 +1,6 @@
 # Feature Specification: ALPE MVP
 
-**Feature Branch**: `main`
+**Feature Branch**: `cs50-mvp`
 
 **Created**: 2026-08-02
 
@@ -14,6 +14,8 @@ Overview, Reference Demonstration, and Interface Specification without beginning
 The ALPE MVP demonstrates that every protected AI-generated tool invocation can be normalized,
 evaluated, enforced, and audited before autonomous business execution. The reference experience
 is a local AI customer-support interaction that includes both authorized and denied operations.
+
+For the CS50 MVP, references to the MCP Server mean the local in-process tool execution boundary reachable only through ALPE; protected tools are local mock Python functions. No MCP protocol integration is required.
 
 In scope:
 
@@ -468,7 +470,8 @@ Sources: [Constitution](../../.specify/memory/constitution.md),
   capabilities and do not replace ALPE/PDP authorization.
 - Human escalation after an excessive-refund denial occurs outside the MVP; the demonstration
   communicates the requirement but does not automate the handoff.
-- Selection of a language model provider and internal module layout is deferred to planning and
-  MUST NOT change the functional scope in this specification.
+- A deterministic rule-based agent handles natural-language requests for the CS50 MVP; selection
+  of a live language model provider is deferred to post-CS50. Internal module layout is deferred to
+  planning and MUST NOT change the functional scope in this specification.
 - The Constitution and the three authoritative project documents govern any implementation
   detail intentionally omitted from this specification.

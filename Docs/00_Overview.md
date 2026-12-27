@@ -92,7 +92,7 @@ Provides the user-facing interface for interacting with the system.
 
 **Planned (MVP) Implementation**
 
-- FastAPI web application.
+- Flask web application.
 
 ---
 
@@ -112,7 +112,7 @@ Interprets user requests, reasons about the appropriate actions to perform, and 
 
 **Current Implementation (MVP)**
 
-- LangGraph.
+- Deterministic rule-based agent emitting Standardized Tool Invocations.
 
 **Future Evolution**
 
@@ -191,6 +191,8 @@ Persists a complete record of every received protected invocation attempt for au
 
 ### MCP Server
 
+For the CS50 MVP, references to the MCP Server identify the local in-process tool execution boundary; the protected tools are local mock Python functions. A real MCP server and protocol integration are deferred to post-CS50.
+
 **Purpose**
 
 Provides the controlled interface between ALPE and downstream tool execution.
@@ -198,13 +200,13 @@ Provides the controlled interface between ALPE and downstream tool execution.
 **Responsibilities**
 
 - Receive only tool invocations forwarded by ALPE after an allow decision.
-- Translate the authorized tool name and arguments into MCP tool calls without changing them.
+- Dispatch the authorized tool name and arguments to local mock tool functions without changing them.
 - Return execution results.
 - Contain no authorization logic.
 
 **Current Implementation (MVP)**
 
-- Mock MCP server.
+- Local mock tool server implemented as an in-process execution boundary function reachable only through ALPE.
 
 **Future Evolution**
 
@@ -303,7 +305,7 @@ The Agent Orchestration Layer shall remain independent of authorization and poli
 ### Implementation Constraints
 
 IC-AOL-1
-The MVP shall implement the Agent Orchestration Layer using LangGraph.
+The MVP shall implement the Agent Orchestration Layer as a deterministic rule-based agent emitting Standardized Tool Invocations.
 
 ## 6.2 Argument-Level Policy Enforcement (ALPE)
 
@@ -418,7 +420,7 @@ The MVP may additionally persist audit records as JSON for inspection and debugg
 ### Functional Requirements
 
 FR-MCP-1  
-The MCP Server shall expose the business capabilities required for the MVP as valid MCP tools.
+The in-process tool execution boundary shall expose the business capabilities required for the MVP as local mock tools.
 
 FR-MCP-2
 The MCP Server shall execute only tool invocations forwarded by ALPE after authorization.
@@ -443,7 +445,7 @@ Business logic within the MCP tools shall remain independent of authorization an
 ### Implementation Constraints
 
 IC-MCP-1  
-The MVP shall implement a local mock MCP server.
+The MVP shall implement a local mock tool server as an in-process execution boundary function reachable only through ALPE.
 ## 6.6 Services and APIs
 
 ### Functional Requirements
@@ -505,7 +507,7 @@ The User Interface shall provide sufficient information to demonstrate the compl
 ### Implementation Constraints
 
 IC-UI-1  
-The MVP shall use FastAPI to provide the web application backend.
+The MVP shall use Flask to provide the web application backend.
 
 IC-UI-2  
 The MVP shall use a lightweight HTML, Bootstrap, and minimal JavaScript frontend.

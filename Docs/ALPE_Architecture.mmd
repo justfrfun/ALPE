@@ -9,10 +9,10 @@ flowchart TB
         LC3["External/Plugable Integration"]
         LC4["Payloads"]
   end
-    U["User"] --> UI["Web UI / Chat Interface<br>Backend: FastAPI <br>Frontend: HTLM + Bootstrap + Javascript"]
-    UI --> AGENT@{ label: "Agent Orchestration Layer (AOL)<br>Current Phase: Simple LangGraph session<br>Future Phase: CrewAI or other pluggable AOL's" }
+    U["User"] --> UI["Web UI / Chat Interface<br>Backend: Flask <br>Frontend: HTLM + Bootstrap + Javascript"]
+    UI --> AGENT@{ label: "Agent Orchestration Layer (AOL)<br>Current Phase: Deterministic rule-based agent<br>Future Phase: CrewAI or other pluggable AOL's" }
     AGENT --> SHIM["Argument-Level Policy Enforcement (ALPE) Layer<br><br>Current Phase:<br>• Validate standardized policy input<br>• Construct standardized policy request<br>• Submit standardized policy request to PDP<br>• Enforce policy decision<br>• Generate audit log<br>Future Phase:<br>•Enrich standardized policy input with additional fields"]
-    SHIM --> AUDIT[("Audit Log Store<br>SQLite / JSON Logs")] & MCP["MCP Boundary / Tool Invocation Layer<br><br>Current Phase: Mock MCP Server<br>Future Phase: Real MCP Server"]
+    SHIM --> AUDIT[("Audit Log Store<br>SQLite / JSON Logs")] & MCP["MCP Boundary / Tool Invocation Layer<br><br>Current Phase: In-process tool execution boundary<br>Future Phase: Real MCP Server"]
     MCP --> TOOLS["Tool Layer<br><br>• lookup_customer()<br>• refund_order()<br>• send_email()<br>• create_ticket()"]
     TOOLS --> SERVICES["Services / APIs<br><br>Current Phase: Mock Services<br>Future Phase: Enterprise APIs"]
     SERVICES --> DATA["Data Governance Layer<br><br>• Field masking<br>• Query filtering<br>• RBAC / ABAC"]
