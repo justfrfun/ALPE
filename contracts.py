@@ -27,7 +27,7 @@ class Principal:
 @dataclass(frozen=True)
 class Action:
     tool_name: str
-    operation: str | None
+    operation: str | None = None
 
 
 @dataclass(frozen=True)

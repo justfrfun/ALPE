@@ -54,5 +54,6 @@ CREATE TABLE IF NOT EXISTS audit_records (
     explanation TEXT NOT NULL,
     execution_result_json TEXT,
     CHECK (validation_stage = 'passed' OR policy_request_json IS NULL),
-    CHECK (policy_stage = 'passed' OR execution_stage = 'not_attempted')
+    CHECK (policy_stage = 'passed' OR execution_stage = 'not_attempted'),
+    CHECK (outcome != 'POLICY_DENY' OR execution_stage = 'not_attempted')
 );
