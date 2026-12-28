@@ -7,6 +7,30 @@
 - Rationale: one-week CS50 delivery; course-aligned stack (Python, SQLite, Flask); Principle VI (constrained, understandable MVP)
 - Impact: Docs/00_Overview.md IC-AOL-1, IC-UI-1, IC-MCP-1; Docs/ALPE_Architecture.mmd; README.md. Principles I-V and all core ALPE contracts are unchanged.
 - Follow-up TODOs: restoring LangGraph, FastAPI and the MCP SDK is a post-CS50 option behind the same interfaces. -->
+
+<!--
+Sync Impact Report
+- Version change: 1.0.1 -> 1.0.2
+- Modified principles:
+  - IV. Reference-Domain Independence: clarified that domain-specific resolver semantics remain
+    confined to the reference demonstration and outside core ALPE
+  - V. End-to-End Traceability: clarified receipt-rooted audit correlation, explicit treatment
+    of lifecycle stages not reached, and the prohibition on fabricated policy artifacts
+- Added sections: None
+- Removed sections: None
+- Templates requiring updates:
+  - ✅ updated: .specify/templates/plan-template.md
+  - ✅ reviewed, no change: .specify/templates/spec-template.md
+  - ✅ updated: .specify/templates/tasks-template.md
+  - ✅ reviewed, no change: .specify/templates/constitution-template.md
+  - ✅ reviewed, no change: installed Spec Kit command skills and README.md
+- Authoritative documents and feature artifacts synchronized:
+  - ✅ updated: Docs/00_Overview.md
+  - ✅ updated: Docs/01_Reference_Demonstration.md
+  - ✅ updated: Docs/02_Interface_Specification.md
+  - ✅ updated: specs/001-alpe-mvp/spec.md
+- Follow-up TODOs: None
+-->
 # ALPE Constitution
 
 ## Core Principles
